@@ -1,0 +1,11 @@
+const T = process.env.TELEGRAM_BOT_TOKEN;
+const tg = (m, b) => fetch(`https://api.telegram.org/bot${T}/${m}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then((r) => r.json()).then((j) => console.log(m, j.ok, j.description || ''));
+const cmds = (l) => ({ en: [['start', 'Start / sign in'], ['app', 'Open Crypto Arena'], ['help', 'Help']], ru: [['start', 'Начать / войти'], ['app', 'Открыть Crypto Arena'], ['help', 'Помощь']] }[l].map(([command, description]) => ({ command, description })));
+await tg('setMyName', { name: 'Crypto Arena' });
+await tg('setMyShortDescription', { short_description: 'Crypto predictions, quests and tournaments. Play with CROWN points. Closed beta.' });
+await tg('setMyShortDescription', { language_code: 'ru', short_description: 'Прогнозы по крипте, квесты и турниры. Играем очками CROWN. Closed beta.' });
+await tg('setMyDescription', { description: 'Crypto Arena: predict crypto prices, complete quests, climb leagues and win tournaments. You play with internal CROWN points, no real money. Closed beta. Press Start to sign in and open the app.' });
+await tg('setMyDescription', { language_code: 'ru', description: 'Crypto Arena: прогнозируйте цены крипты, выполняйте квесты, растите в лигах и побеждайте в турнирах. Играем внутренними очками CROWN, без реальных денег. Closed beta. Нажмите Start, чтобы войти и открыть приложение.' });
+await tg('setMyCommands', { commands: cmds('en') });
+await tg('setMyCommands', { language_code: 'ru', commands: cmds('ru') });
+await tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Open app', web_app: { url: 'https://app.arena.babayoga.pro/' } } });

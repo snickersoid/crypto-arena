@@ -1,0 +1,39 @@
+name: arena
+services:
+  arena-pg:
+    image: postgres:16-alpine
+    container_name: arena-pg
+    restart: always
+    environment:
+      POSTGRES_DB: arena
+      POSTGRES_USER: arena
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+    command: ["postgres","-c","shared_buffers=128MB","-c","max_connections=60","-c","port=5446","-c","listen_addresses=127.0.0.1","-c","work_mem=4MB","-c","effective_cache_size=512MB","-c","synchronous_commit=off"]
+    network_mode: host
+    volumes: ["./pgdata:/var/lib/postgresql/data"]
+    cpus: 1.0
+    mem_limit: 768m
+    healthcheck: { test: ["CMD-SHELL","pg_isready -h 127.0.0.1 -p 5446 -U arena -d arena"], interval: 15s, timeout: 5s, retries: 10 }
+  arena-redis:
+    image: redis:7-alpine
+    container_name: arena-redis
+    restart: always
+    command: ["redis-server","--maxmemory","128mb","--maxmemory-policy","allkeys-lru","--save","","--port","6390","--bind","127.0.0.1"]
+    network_mode: host
+    cpus: 0.3
+    mem_limit: 192m
+  arena-api:
+    build: .
+    container_name: arena-api
+    restart: always
+    network_mode: host
+    env_file: .env
+    environment:
+      PORT: "3200"
+      HOST: 127.0.0.1
+      DATABASE_URL: postgres://arena:<PASSWORD>@127.0.0.1:5446/arena
+      REDIS_URL: redis://127.0.0.1:6390
+    depends_on: [arena-pg, arena-redis]
+    cpus: 1.0
+    mem_limit: 768m
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
